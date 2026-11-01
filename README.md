@@ -6,7 +6,7 @@ The Mirage API NodeJS wrapper. Access AI inference services.
 
 Copyright 2023 Crisp IM SAS. See LICENSE for copying information.
 
-* **📝 Implements**: [API Reference (V1)](https://docs.mirage-ai.com/references/api/v1/) at revision: 07/04/2026
+* **📝 Implements**: [API Reference (V1)](https://docs.mirage-ai.com/references/api/v1/) at revision: 19/06/2026
 * **😘 Maintainer**: [@valeriansaliou](https://github.com/valeriansaliou)
 
 ## Usage
@@ -72,7 +72,7 @@ This library implements all methods the Mirage API provides. See the [API docs](
 * **Method:** `client.Task.TranscribeSpeech(data, { trace?, stream? })`
 * **Reference:** [Transcribe Speech](https://docs.mirage-ai.com/references/api/v1/#transcribe-speech)
 
-* **Request:**
+* **Request (data):**
 
 ```javascript
 client.Task.TranscribeSpeech(
@@ -91,6 +91,56 @@ client.Task.TranscribeSpeech(
     stream : false
   }
 );
+```
+
+* **Request (stream):**
+
+```javascript
+var parts = [];
+var locale = "";
+
+client.Task.TranscribeSpeech(
+  {
+    "locale": {
+      "to": "en"
+    },
+
+    "media": {
+      "type": "audio/webm",
+      "url": "https://files.mirage-ai.com/dash/terminal/samples/transcribe-speech/hey-there.weba"
+    }
+  },
+
+  {
+    stream : true
+  }
+)
+  .then(function(stream) {
+    stream.on("locale", function(data) {
+      locale = data;
+    });
+
+    stream.on("part", function(data) {
+      parts.push(data);
+    });
+
+    // Stall or disconnect: keep parts already received
+    stream.on("error", function(error) {
+      console.warn("Stream interrupted, using truncated transcript:", error);
+      console.info("Truncated audio:", { locale : locale, parts : parts });
+    });
+
+    stream.on("done", function() {
+      console.info("Transcribed audio:", { locale : locale, parts : parts });
+    });
+
+    stream.on("end", function() {
+      console.info("End of transcribe stream.");
+    });
+  })
+  .catch(function(error) {
+    console.error("Failed creating transcribe speech stream:", error);
+  });
 ```
 
 * **Response (data):**
@@ -149,7 +199,13 @@ client.Task.AnswerPrompt({
   "reason": "processed",
 
   "data": {
-    "answer": "The alpaca (Lama pacos) is a species of South American camelid mammal. It is similar to, and often confused with, the llama. However, alpacas are often noticeably smaller than llamas. The two animals are closely related and can successfully crossbreed. Both species are believed to have been domesticated from their wild relatives, the vicuña and guanaco. There are two breeds of alpaca: the Suri alpaca and the Huacaya alpaca."
+    "answer": "The alpaca (Lama pacos) is a species of South American camelid mammal. It is similar to, and often confused with, the llama. However, alpacas are often noticeably smaller than llamas. The two animals are closely related and can successfully crossbreed. Both species are believed to have been domesticated from their wild relatives, the vicuña and guanaco. There are two breeds of alpaca: the Suri alpaca and the Huacaya alpaca.",
+
+    "usage": {
+      "input_tokens": 18,
+      "output_tokens": 92,
+      "total_tokens": 110
+    }
   }
 }
 ```
@@ -208,7 +264,13 @@ client.Task.AnswerQuestion(
 
   "data": {
     "answer": "You can add the Crisp chatbox to your website by following this guide: https://help.crisp.chat/en/article/how-to-add-crisp-chatbox-to-your-website-dkrg1d/ :)",
-    "sources": []
+    "sources": [],
+
+    "usage": {
+      "input_tokens": 412,
+      "output_tokens": 58,
+      "total_tokens": 470
+    }
   }
 }
 ```
@@ -237,6 +299,9 @@ event: answer
 event: answer
 {"index": 4, "chunk": ""}
 
+event: usage
+{"input_tokens": 412, "output_tokens": 58, "total_tokens": 470}
+
 event: system
 data: [DONE]
 ```
@@ -256,7 +321,18 @@ client.Task.AnswerChat(
         "messages": [
           {
             "from": "user",
-            "text": "Where is my order?"
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://storage.crisp.chat/users/upload/order.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Where is the order shown in this image?"
+              }
+            ]
           }
         ]
       }
@@ -311,7 +387,13 @@ client.Task.AnswerChat(
 
   "data": {
     "answer": "Sure! What is your email and order number?",
-    "model": "medium"
+    "model": "medium",
+
+    "usage": {
+      "input_tokens": 64,
+      "output_tokens": 11,
+      "total_tokens": 75
+    }
   }
 }
 ```

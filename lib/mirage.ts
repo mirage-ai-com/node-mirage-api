@@ -50,11 +50,13 @@ export interface MirageOptions {
   rest_host?: string;
   rest_base?: string;
   timeout?: number;
+  stream_chunk_stall_timeout?: number;
 }
 
 export interface RequestOptionsBase {
   trace?: string;
   signal?: AbortSignal;
+  timeout?: number;
 }
 
 export interface RequestOptions extends RequestOptionsBase {
@@ -73,6 +75,7 @@ interface MirageRest {
 
 interface MirageNetwork {
   timeout: number;
+  streamChunkStallTimeout: number;
 }
 
 interface MirageAgents {
@@ -120,6 +123,16 @@ class Mirage {
       throw new Error("Invalid or missing secretKey");
     }
 
+    if (
+      options.stream_chunk_stall_timeout !== undefined &&
+      (
+        Number.isFinite(options.stream_chunk_stall_timeout) === false ||
+        options.stream_chunk_stall_timeout <= 0
+      )
+    ) {
+      throw new Error("Invalid stream_chunk_stall_timeout");
+    }
+
     // Prepare storage
     this.auth = {
       username: userID,
@@ -132,7 +145,10 @@ class Mirage {
     };
 
     this.network = {
-      timeout: (options.timeout || DEFAULT_TIMEOUT)
+      timeout: (options.timeout || DEFAULT_TIMEOUT),
+      streamChunkStallTimeout: (
+        options.stream_chunk_stall_timeout ?? STREAM_CHUNK_STALL_TIMEOUT
+      )
     };
 
     // Initialize HTTP agents
@@ -189,9 +205,34 @@ class Mirage {
     // eslint-disable-next-line no-unused-vars
     reject: (error: object) => void
   ) {
-    restler.postJson(
-      this.getRESTURL(resource), data, this.getRequestOptions(options.trace)
-    )
+    let request = restler.postJson(
+      this.getRESTURL(resource), data,
+      this.getRequestOptions(options.trace, false, options.timeout)
+    );
+    let isRequestAborted = false;
+
+    let fnAbortRequest = (reason: string = "Aborted") => {
+      if (isRequestAborted === true) {
+        return;
+      }
+
+      isRequestAborted = true;
+
+      // @ts-ignore
+      request.abort(reason);
+    };
+
+    if (options.signal) {
+      if (options.signal.aborted === true) {
+        fnAbortRequest();
+      } else {
+        options.signal.addEventListener("abort", () => {
+          fnAbortRequest();
+        }, { once: true });
+      }
+    }
+
+    request
       .on("success", (data) => {
         if (data?.data) {
           return resolve(data.data);
@@ -233,7 +274,7 @@ class Mirage {
   ) {
     let request = restler.postJson(
       this.getRESTURL(resource, true), data,
-        this.getRequestOptions(options.trace, true)
+      this.getRequestOptions(options.trace, true, options.timeout)
     );
     let isRequestAborted = false;
 
@@ -343,7 +384,7 @@ class Mirage {
             setImmediate(() => {
               fnEmitEndOnce();
             });
-          }, STREAM_CHUNK_STALL_TIMEOUT);
+          }, this.network.streamChunkStallTimeout);
         };
 
         // Schedule first chunk stall timeout
@@ -511,7 +552,11 @@ class Mirage {
   /**
   * Get request options
   */
-  private getRequestOptions(trace: string = null, stream: boolean = false) {
+  private getRequestOptions(
+    trace: string = null,
+    stream: boolean = false,
+    timeout: number = null
+  ) {
     trace  = (trace  || null);
     stream = (stream || false);
 
@@ -536,7 +581,7 @@ class Mirage {
     return {
       username: this.auth.username,
       password: this.auth.password,
-      timeout: this.network.timeout,
+      timeout: (timeout || this.network.timeout),
 
       headers: headers,
 
