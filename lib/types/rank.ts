@@ -14,6 +14,12 @@ export interface RankQuestionRequest {
   context: RankQuestionRequestContext;
 }
 
+export interface RankQueriesRequest {
+  // Sub-queries searched separately then fused (1 to 4)
+  queries: string[];
+  context: RankQuestionRequestContext;
+}
+
 export interface RankQuestionRequestContext {
   source?: string;
   primary_id: string;

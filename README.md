@@ -582,6 +582,29 @@ client.Task.RankQuestion({
 }
 ```
 
+#### ➡️ Rank Queries
+
+* **Method:** `client.Task.RankQueries(data, { trace? })`
+* **Reference:** [Rank Queries](https://docs.mirage-ai.com/references/api/v1/#rank-queries)
+
+* **Request:**
+
+```javascript
+client.Task.RankQueries({
+  "queries": [
+    "Crisp helpdesk DNS records setup",
+    "custom domain name helpdesk configuration"
+  ],
+
+  "context": {
+    "source": "helpdesk",
+    "primary_id": "cf4ccdb5-df44-4668-a9e7-3ab31bebf89b"
+  }
+});
+```
+
+* **Response:** same as `Rank Question`.
+
 #### ➡️ Translate Text
 
 * **Method:** `client.Task.TranslateText(data, { trace? })`

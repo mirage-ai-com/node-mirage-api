@@ -46,6 +46,7 @@ import {
 } from "@/types/categorize";
 
 import {
+  RankQueriesRequest,
   RankQuestionRequest,
   RankQuestionResponse
 } from "@/types/rank";
@@ -167,6 +168,15 @@ export default class Task extends BaseResource {
     data: RankQuestionRequest, options?: RequestOptions
   ): Promise<RankQuestionResponse> {
     return this.parent.post("/task/rank/question", data, options);
+  }
+
+  /**
+   * RankQueries
+   */
+  RankQueries(
+    data: RankQueriesRequest, options?: RequestOptions
+  ): Promise<RankQuestionResponse> {
+    return this.parent.post("/task/rank/queries", data, options);
   }
 
   /**
