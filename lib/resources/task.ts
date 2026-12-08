@@ -39,8 +39,8 @@ import {
 } from "@/types/summarize";
 
 import {
-  CategorizeConversationsRequest,
-  CategorizeConversationsResponse,
+  CategorizeConversationRequest,
+  CategorizeConversationResponse,
   CategorizeQuestionRequest,
   CategorizeQuestionResponse
 } from "@/types/categorize";
@@ -142,13 +142,13 @@ export default class Task extends BaseResource {
   }
 
   /**
-   * CategorizeConversations
+   * CategorizeConversation
    */
-  CategorizeConversations(
-    data: CategorizeConversationsRequest,
+  CategorizeConversation(
+    data: CategorizeConversationRequest,
     options?: RequestOptions
-  ): Promise<CategorizeConversationsResponse> {
-    return this.parent.post("/task/categorize/conversations", data, options);
+  ): Promise<CategorizeConversationResponse> {
+    return this.parent.post("/task/categorize/conversation", data, options);
   }
 
   /**

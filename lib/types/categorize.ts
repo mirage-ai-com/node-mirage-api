@@ -12,16 +12,13 @@
 export type CategorizeCategory = "opener" | "question" | "statement";
 export type CategorizeConversationCategory = string;
 
-export interface CategorizeConversationsRequest {
-  conversations: CategorizeConversationsRequestConversation[];
+export interface CategorizeConversationRequest {
+  locale?: string;
+  transcript: CategorizeConversationRequestTranscript[];
 }
 
-export interface CategorizeConversationsRequestConversation {
-  transcript: CategorizeConversationsRequestConversationTranscript[];
-}
-
-export interface CategorizeConversationsRequestConversationTranscript {
-  from: string;
+export interface CategorizeConversationRequestTranscript {
+  from: "customer" | "agent";
   text: string;
 }
 
@@ -29,8 +26,8 @@ export interface CategorizeQuestionRequest {
   question: string;
 }
 
-export interface CategorizeConversationsResponse {
-  categories: CategorizeConversationCategory[];
+export interface CategorizeConversationResponse {
+  category: CategorizeConversationCategory;
 }
 
 export interface CategorizeQuestionResponse {

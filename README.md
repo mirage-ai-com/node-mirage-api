@@ -466,32 +466,32 @@ client.Task.SummarizeConversation({
 }
 ```
 
-#### ➡️ Categorize Conversations
+#### ➡️ Categorize Conversation
 
-* **Method:** `client.Task.CategorizeConversations(data, { trace? })`
-* **Reference:** [Categorize Conversations](https://docs.mirage-ai.com/references/api/v1/#categorize-conversations)
+* **Method:** `client.Task.CategorizeConversation(data, { trace? })`
+* **Reference:** [Categorize Conversation](https://docs.mirage-ai.com/references/api/v1/#categorize-conversation)
 
 * **Request:**
 
 ```javascript
-client.Task.CategorizeConversations({
-  "conversations": [
-    {
-      "transcript": [
-        {
-          "from": "customer",
-          "text": "Hello! I have a question about the Crisp chatbot, I am trying to setup a week-end auto-responder, how can I do that?"
-        },
+client.Task.CategorizeConversation({
+  "locale": "en",
 
-        {
-          "from": "agent",
-          "text": "Hi. Baptiste here. I can provide you an example bot scenario that does just that if you'd like?"
-        }
-      ]
+  "transcript": [
+    {
+      "from": "agent",
+      "text": "Hi. Baptiste here. I can provide you an example bot scenario that does just that if you'd like?"
+    },
+
+    {
+      "from": "customer",
+      "text": "Hello! I have a question about the Crisp chatbot, I am trying to setup a week-end auto-responder, how can I do that?"
     }
   ]
 });
 ```
+
+Messages are ordered newest first. `locale` is an ISO 639-1 code (eg. `fr` or `fr-FR`); missing or unsupported locales fall back to English.
 
 * **Response:**
 
@@ -500,9 +500,7 @@ client.Task.CategorizeConversations({
   "reason": "processed",
 
   "data": {
-    "categories": [
-      "Chatbot Configuration Issue"
-    ]
+    "category": "Week-end auto-responder setup"
   }
 }
 ```
