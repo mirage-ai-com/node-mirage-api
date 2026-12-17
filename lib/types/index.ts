@@ -10,6 +10,7 @@
  ***************************************************************************/
 
 export * from "./answer";
+export * from "./batch";
 export * from "./categorize";
 export * from "./cluster";
 export * from "./embedding";

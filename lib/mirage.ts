@@ -18,6 +18,7 @@ import https from "https";
 // PROJECT: LIB
 import Task from "./resources/task";
 import Data from "./resources/data";
+import Batch from "./resources/batch";
 
 /**************************************************************************
  * CONSTANTS
@@ -40,7 +41,7 @@ const STREAM_RESERVED_EVENTS = [
   "end"
 ];
 
-export { Task, Data };
+export { Task, Data, Batch };
 
 /**************************************************************************
  * INTERFACES
@@ -104,6 +105,7 @@ class Mirage {
 
   public Task: Task = new Task(this);
   public Data: Data = new Data(this);
+  public Batch: Batch = new Batch(this);
 
   /**
    * Constructor
@@ -194,6 +196,47 @@ class Mirage {
   }
 
   /**
+   * Get
+   */
+  public get(
+    resource: string,
+    query: Record<string, string | number | boolean | undefined> = {},
+    options: RequestOptionsBase = {}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ): Promise<any> {
+    query   = (query   || {});
+    options = (options || {});
+
+    // Append query string (skipping unset values)
+    let queryParts = [];
+
+    for (let key in query) {
+      if (query[key] !== undefined && query[key] !== null) {
+        queryParts.push(
+          encodeURIComponent(key) + "=" + encodeURIComponent(String(query[key]))
+        );
+      }
+    }
+
+    let url = this.getRESTURL(resource);
+
+    if (queryParts.length > 0) {
+      url += ("?" + queryParts.join("&"));
+    }
+
+    return new Promise((resolve, reject) => {
+      let request = restler.get(
+        url,
+        this.getRequestOptions(options.trace, false, options.timeout)
+      );
+
+      this.handleDataRequest(
+        request, options, resolve, reject, "Request could not be submitted."
+      );
+    });
+  }
+
+  /**
   * Post Data
   */
   private doPostData(
@@ -209,6 +252,24 @@ class Mirage {
       this.getRESTURL(resource), data,
       this.getRequestOptions(options.trace, false, options.timeout)
     );
+
+    this.handleDataRequest(
+      request, options, resolve, reject, "Request could not be submitted."
+    );
+  }
+
+  /**
+  * Handle data request (abort signal and response events)
+  */
+  private handleDataRequest(
+    request: ReturnType<typeof restler.get>,
+    options: RequestOptionsBase,
+    // eslint-disable-next-line no-unused-vars
+    resolve: (data: object) => void,
+    // eslint-disable-next-line no-unused-vars
+    reject: (error: object) => void,
+    errorMessage: string
+  ) {
     let isRequestAborted = false;
 
     let fnAbortRequest = (reason: string = "Aborted") => {
@@ -243,7 +304,7 @@ class Mirage {
       .on("error", (error) => {
         return reject({
           reason: "error",
-          message: (error || "Request could not be submitted.")
+          message: (error || errorMessage)
         });
       })
       .on("timeout", () => {

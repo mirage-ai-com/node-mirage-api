@@ -868,6 +868,204 @@ client.Task.EmbeddingTexts({
 }
 ```
 
+### Batch API
+
+Batches let you submit many requests at once, processed asynchronously whenever capacity is available, and fetch their results later. Only succeeded requests are billed.
+
+#### ➡️ Batch Answer Chat
+
+* **Method:** `client.Batch.AnswerChat(data, { trace? })`
+* **Reference:** [Batch Answer Chat](https://docs.mirage-ai.com/references/api/v1/#batch-answer-chat)
+
+* **Request:**
+
+```javascript
+client.Batch.AnswerChat({
+  "items": [
+    {
+      "custom_id": "article-1",
+
+      "data": {
+        "context": {
+          "conversation": {
+            "messages": [
+              {
+                "from": "system",
+                "text": "Translate the helpdesk article to French."
+              },
+
+              {
+                "from": "user",
+                "text": "How to setup your Helpdesk domain name"
+              }
+            ]
+          }
+        },
+
+        "model": "medium"
+      }
+    }
+  ],
+
+  "expires_in": 86400,
+  "callback_url": "https://hooks.example.com/mirage/batch"
+});
+```
+
+* **Response:**
+
+```json
+{
+  "reason": "created",
+
+  "data": {
+    "id": "9d3c7f1e-5b2a-4c8e-a6f0-2e41b7d9c053",
+    "status": "queued",
+    "model": "medium",
+
+    "counts": {
+      "total": 1,
+      "completed": 0,
+      "failed": 0,
+      "cancelled": 0,
+      "expired": 0,
+      "pending": 1
+    },
+
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+
+    "created_at": 1797512400,
+    "expires_at": 1797598800
+  }
+}
+```
+
+#### ➡️ Get Batch
+
+* **Method:** `client.Batch.Get(batchID, { trace? })`
+* **Reference:** [Get Batch](https://docs.mirage-ai.com/references/api/v1/#get-batch)
+
+* **Request:**
+
+```javascript
+client.Batch.Get("9d3c7f1e-5b2a-4c8e-a6f0-2e41b7d9c053");
+```
+
+* **Response:**
+
+```json
+{
+  "reason": "found",
+
+  "data": {
+    "id": "9d3c7f1e-5b2a-4c8e-a6f0-2e41b7d9c053",
+    "status": "completed",
+    "model": "medium",
+
+    "counts": {
+      "total": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0,
+      "expired": 0,
+      "pending": 0
+    },
+
+    "usage": {
+      "input_tokens": 31,
+      "output_tokens": 12
+    },
+
+    "created_at": 1797512400,
+    "started_at": 1797512401,
+    "finished_at": 1797512403,
+    "expires_at": 1797598800
+  }
+}
+```
+
+#### ➡️ Get Batch Results
+
+* **Method:** `client.Batch.Results(batchID, { cursor?, limit? }, { trace? })`
+* **Reference:** [Get Batch Results](https://docs.mirage-ai.com/references/api/v1/#get-batch-results)
+
+* **Request:**
+
+```javascript
+client.Batch.Results("9d3c7f1e-5b2a-4c8e-a6f0-2e41b7d9c053", {
+  "cursor": 0,
+  "limit": 100
+});
+```
+
+* **Response:**
+
+```json
+{
+  "reason": "found",
+
+  "data": {
+    "results": [
+      {
+        "custom_id": "article-1",
+        "status": "succeeded",
+
+        "data": {
+          "answer": "Comment configurer le nom de domaine de votre Helpdesk",
+          "model": "medium"
+        }
+      }
+    ]
+  }
+}
+```
+
+#### ➡️ Cancel Batch
+
+* **Method:** `client.Batch.Cancel(batchID, { trace? })`
+* **Reference:** [Cancel Batch](https://docs.mirage-ai.com/references/api/v1/#cancel-batch)
+
+* **Request:**
+
+```javascript
+client.Batch.Cancel("9d3c7f1e-5b2a-4c8e-a6f0-2e41b7d9c053");
+```
+
+* **Response:**
+
+```json
+{
+  "reason": "cancelled",
+
+  "data": {
+    "id": "9d3c7f1e-5b2a-4c8e-a6f0-2e41b7d9c053",
+    "status": "cancelling",
+    "model": "medium",
+
+    "counts": {
+      "total": 300,
+      "completed": 4,
+      "failed": 0,
+      "cancelled": 0,
+      "expired": 0,
+      "pending": 296
+    },
+
+    "usage": {
+      "input_tokens": 124,
+      "output_tokens": 48
+    },
+
+    "created_at": 1797512400,
+    "started_at": 1797512401,
+    "expires_at": 1797598800
+  }
+}
+```
+
 ### Data API
 
 #### ➡️ Context Ingest
